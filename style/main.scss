@@ -121,7 +121,6 @@ main {
 }
 
 .obsidian_canvas {
-  will-change: transform;
   color: var(--main-text-color);
   border-radius: 10px;
   outline: max(calc(1px / var(--scale)), 1px) solid var(--outline-color);
@@ -150,7 +149,8 @@ main {
       top: -50px;
     }
   }
-  img, video {
+  img,
+  video {
     outline: inherit;
     border-radius: inherit;
     transition:

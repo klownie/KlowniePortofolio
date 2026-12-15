@@ -175,7 +175,6 @@ pub fn MouseTracker(children: Children) -> impl IntoView {
                 style:position="absolute"
                 style:transform=transform
                 style:transform-origin="0 0"
-                style:will-change="transform"
             >
                 {children()}
             </div>

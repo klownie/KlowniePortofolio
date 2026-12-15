@@ -111,7 +111,7 @@ fn ObsidianCanvas() -> impl IntoView {
                     view! {
                         <MouseTracker>
                             <FocusBox />
-                            <div class="obsidian_canvas">
+                            <div class="obsidian_canvas" >
                                 {canvas_file.nodes.into_iter().map(render_node).collect_view()}
                             </div>
                         </MouseTracker>
