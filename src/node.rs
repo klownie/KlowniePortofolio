@@ -1,19 +1,31 @@
-use std::fs;
-
-use crate::app::{NodeContext, NodeState};
 use leptos::prelude::*;
 use leptos_md::Markdown;
 use serde::{Deserialize, Serialize};
+use std::fs;
 
+#[derive(Clone, serde::Deserialize)]
+pub(crate) enum NodeState {
+    Normal,
+    Focused,
+    Fullscreen,
+}
+
+#[derive(Clone)]
+pub(crate) struct NodeContext {
+    pub file: RwSignal<Option<String>>,
+    pub position: RwSignal<Option<(isize, isize)>>,
+    pub size: RwSignal<Option<(isize, isize)>>,
+    pub state: RwSignal<NodeState>,
+}
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub(crate) struct Canvas {
+pub struct Canvas {
     pub nodes: Vec<Node>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "type")]
-pub(crate) enum Node {
+pub enum Node {
     #[serde(rename = "group")]
     Group {
         id: String,
@@ -59,7 +71,7 @@ pub(crate) enum Node {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub(crate) struct StyleAttributes {
+pub struct StyleAttributes {
     #[serde(rename = "textAlign")]
     pub text_align: Option<String>,
 }
@@ -90,7 +102,7 @@ pub(crate) fn render_node(node: Node) -> AnyView {
                 }
                 .into_any(),
 
-                Some("webm") => view! {
+                Some("webm" | "mp4") => view! {
                     <VideoNode file x y width height />
                 }
                 .into_any(),
@@ -101,7 +113,7 @@ pub(crate) fn render_node(node: Node) -> AnyView {
                 .into_any(),
 
                 _ => view! {
-                    <div>"Unsupported File Type"</div>
+                    <UnsuportedNode x y width height />
                 }
                 .into_any(),
             }
@@ -182,24 +194,23 @@ pub fn ImageNode(file: String, x: isize, y: isize, width: isize, height: isize) 
         let file = file.clone();
 
         move |_| {
+            if !node_context
+                .file
+                .get()
+                .is_some_and(|selected| selected == file)
+            {
+                node_context.state.set(NodeState::Normal);
+            }
 
-          if ! node_context
-              .file
-              .get()
-              .is_some_and(|selected| selected == file)
-          {
-              node_context.state.set(NodeState::Normal);
-          }
-      
-          if matches!(node_context.state.get(), NodeState::Focused) {
-              node_context.state.set(NodeState::Fullscreen);
-              return;
-          }
-      
-          node_context.file.set(Some(file.clone()));
-          node_context.position.set(Some((x, y)));
-          node_context.size.set(Some((width, height)));
-          node_context.state.set(NodeState::Focused);
+            if matches!(node_context.state.get(), NodeState::Focused) {
+                node_context.state.set(NodeState::Fullscreen);
+                return;
+            }
+
+            node_context.file.set(Some(file.clone()));
+            node_context.position.set(Some((x, y)));
+            node_context.size.set(Some((width, height)));
+            node_context.state.set(NodeState::Focused);
         }
     };
 
@@ -329,6 +340,22 @@ pub fn LinkNode(url: String, x: isize, y: isize, width: isize, height: isize) ->
     view! {
         <iframe
             src=url
+            style=format!(
+                "position:absolute;\
+                 left:{}px;\
+                 top:{}px;\
+                 width:{}px;\
+                 height:{}px;",
+                x, y, width, height
+            )
+        />
+    }
+}
+
+#[component]
+pub fn UnsuportedNode(x: isize, y: isize, width: isize, height: isize) -> impl IntoView {
+    view! {
+        <div
             style=format!(
                 "position:absolute;\
                  left:{}px;\

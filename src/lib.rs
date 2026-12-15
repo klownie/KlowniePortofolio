@@ -1,5 +1,6 @@
 pub mod app;
-pub mod canvas;
+pub mod navigation;
+pub mod node;
 
 #[cfg(feature = "hydrate")]
 #[wasm_bindgen::prelude::wasm_bindgen]
