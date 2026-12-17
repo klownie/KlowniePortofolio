@@ -6,6 +6,7 @@ use crate::app::Point;
 pub(crate) struct NavigationContext {
     pub offset: RwSignal<Point>,
     pub scale: RwSignal<f64>,
+    pub panning: RwSignal<bool>,
 }
 
 impl NavigationContext {
@@ -13,6 +14,7 @@ impl NavigationContext {
         Self {
             offset: RwSignal::new(Point::default()),
             scale: RwSignal::new(1.0),
+            panning: RwSignal::new(false),
         }
     }
 
@@ -25,7 +27,7 @@ impl NavigationContext {
 
     pub(crate) fn zoom_at(&self, mouse: Point, factor: f64) {
         let old_scale = self.scale.get();
-        let new_scale = (old_scale * factor).clamp(0.01, 10.0);
+        let new_scale = (old_scale * factor).clamp(0.01, 100.0);
 
         let old_offset = self.offset.get();
 
@@ -54,7 +56,6 @@ pub fn MouseTracker(children: Children) -> impl IntoView {
 
         let navigation = expect_context::<NavigationContext>();
 
-        let panning = RwSignal::new(false);
         let pointer = RwSignal::new(Point::default());
         let pan_origin = RwSignal::new(Point::default());
         let world_origin = RwSignal::new(Point::default());
@@ -86,7 +87,6 @@ pub fn MouseTracker(children: Children) -> impl IntoView {
 
         let on_pointer_down = move |ev: PointerEvent| {
             ev.prevent_default();
-
             // Middle mouse button.
             if ev.button() != 1 {
                 return;
@@ -107,7 +107,7 @@ pub fn MouseTracker(children: Children) -> impl IntoView {
             pan_origin.set(position);
             world_origin.set(navigation.offset.get());
 
-            panning.set(true);
+            navigation.panning.set(true);
         };
 
         let on_pointer_move = move |ev: PointerEvent| {
@@ -118,7 +118,7 @@ pub fn MouseTracker(children: Children) -> impl IntoView {
         };
 
         let stop_panning = move || {
-            panning.set(false);
+            navigation.panning.set(false);
         };
 
         let on_pointer_up = move |ev: PointerEvent| {
@@ -132,7 +132,7 @@ pub fn MouseTracker(children: Children) -> impl IntoView {
         };
 
         Effect::new(move |_| {
-            if !panning.get() {
+            if !navigation.panning.get() {
                 return;
             }
 

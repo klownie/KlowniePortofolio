@@ -3,6 +3,8 @@ use leptos_md::Markdown;
 use serde::{Deserialize, Serialize};
 use std::fs;
 
+use crate::navigation::NavigationContext;
+
 #[derive(Clone, serde::Deserialize)]
 pub(crate) enum NodeState {
     Normal,
@@ -171,6 +173,8 @@ pub(crate) fn render_node(node: Node) -> AnyView {
 #[component]
 pub fn ImageNode(file: String, x: isize, y: isize, width: isize, height: isize) -> impl IntoView {
     let node_context = expect_context::<NodeContext>();
+    let navigation = expect_context::<NavigationContext>();
+
     let small_file = {
         let path = std::path::Path::new(&file);
 
@@ -186,6 +190,9 @@ pub fn ImageNode(file: String, x: isize, y: isize, width: isize, height: isize) 
     let on_mouse_enter = {
         let value = file.clone();
         move |_| {
+            if navigation.scale.get() < 0.5 {
+                return;
+            }
             source.set(value.clone());
         }
     };
