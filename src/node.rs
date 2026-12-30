@@ -20,6 +20,17 @@ pub(crate) struct NodeContext {
     pub state: RwSignal<NodeState>,
 }
 
+impl NodeContext {
+    pub(crate) fn new() -> Self {
+        Self {
+            file: RwSignal::new(None),
+            position: RwSignal::new(None),
+            size: RwSignal::new(None),
+            state: RwSignal::new(NodeState::Normal),
+        }
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Canvas {
     pub nodes: Vec<Node>,

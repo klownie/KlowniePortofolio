@@ -41,7 +41,12 @@
           version = "0.1.0";
 
           src = ./.;
-          cargoLock.lockFile = ./Cargo.lock;
+          cargoLock = {
+            lockFile = ./Cargo.lock;
+            outputHashes = {
+              "leptos-md-0.2.0" = "sha256-2tyA0CZXEKiROxo0Yeca/nClQHRYUPh73GeBLf4Uh9I=";
+            };
+          };
 
           nativeBuildInputs = buildTools;
           buildPhase = ''
@@ -50,16 +55,10 @@
 
           installPhase = ''
             runHook preInstall
-
             mkdir -p $out/bin
             mkdir -p $out/share/carrousel
-
-            # Server binary
             cp target/release/carrousel $out/bin/
-
-            # Frontend assets
             cp -r target/site $out/share/carrousel/site
-
             runHook postInstall
           '';
 

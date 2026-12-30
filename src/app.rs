@@ -14,19 +14,12 @@ use crate::{
 #[component]
 pub fn App() -> impl IntoView {
     provide_meta_context();
-    let hover = NodeContext {
-        file: RwSignal::new(None),
-        position: RwSignal::new(None),
-        size: RwSignal::new(None),
-        state: RwSignal::new(NodeState::Normal),
-    };
-    provide_context(hover.clone());
+    provide_context(NodeContext::new());
     provide_context(NavigationContext::new());
 
     view! {
-        <Stylesheet id="leptos" href="/pkg/portfolio_website.css" />
+        <Stylesheet id="leptos" href="/pkg/carrousel.css" />
         <Title text="Audrick Yeu | Portfolio" />
-
         <Router>
             <main>
                 <SideBar />

@@ -2,10 +2,10 @@
 #[tokio::main]
 async fn main() {
     use axum::Router;
+    use carrousel::app::*;
     use leptos::logging::log;
     use leptos::prelude::*;
     use leptos_axum::{generate_route_list, LeptosRoutes};
-    use portfolio_website::app::*;
 
     // resize_canvas_images();
 
