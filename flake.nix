@@ -1,5 +1,5 @@
 {
-  description = "Klownie Portfolio";
+  description = "Klownie's Carrousel";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs";
@@ -9,40 +9,71 @@
   outputs = { self, nixpkgs, flake-utils }:
     flake-utils.lib.eachDefaultSystem (system:
       let
-        pkgs = import nixpkgs {
-          inherit system;
-        };
+        pkgs = import nixpkgs { inherit system; };
 
-        wasm-bindgen-cli = pkgs.rustPlatform.buildRustPackage rec {
+        wasm-bindgen-cli = pkgs.rustPlatform.buildRustPackage {
           pname = "wasm-bindgen-cli";
           version = "0.2.130";
 
           src = pkgs.fetchCrate {
-            inherit pname version;
+            pname = "wasm-bindgen-cli";
+            version = "0.2.130";
             hash = "sha256-9Og1O/6/VC3sc5hBjoIWBErmLW2UHGMsTQO+6+m/dng=";
           };
 
           cargoHash = "sha256-j81sUf1m5yXU4FJfGj7GV+hdqVCV8mRmNb0QIsMCjqw=";
-
-          meta = {
-            description = "CLI tool for wasm-bindgen";
-            homepage = "https://github.com/wasm-bindgen/wasm-bindgen";
-          };
         };
+
+        buildTools = with pkgs; [
+          cargo
+          rustc
+          cargo-leptos
+          lld
+          wasm-pack
+          dart-sass
+          binaryen
+          nodejs
+          wasm-bindgen-cli
+        ];
+
+        carrousel = pkgs.rustPlatform.buildRustPackage {
+          pname = "carrousel";
+          version = "0.1.0";
+
+          src = ./.;
+          cargoLock.lockFile = ./Cargo.lock;
+
+          nativeBuildInputs = buildTools;
+          buildPhase = ''
+            cargo leptos build --release
+          '';
+
+          installPhase = ''
+            runHook preInstall
+
+            mkdir -p $out/bin
+            mkdir -p $out/share/carrousel
+
+            # Server binary
+            cp target/release/carrousel $out/bin/
+
+            # Frontend assets
+            cp -r target/site $out/share/carrousel/site
+
+            runHook postInstall
+          '';
+
+        };
+
       in
       {
+        packages = {
+          inherit carrousel;
+          default = carrousel;
+        };
+
         devShells.default = pkgs.mkShell {
-          buildInputs = with pkgs; [
-            cargo
-            rustc
-            cargo-leptos
-            lld
-            wasm-pack
-            dart-sass
-            binaryen
-            nodejs
-            wasm-bindgen-cli
-          ];
+          packages = buildTools;
         };
       }
     );

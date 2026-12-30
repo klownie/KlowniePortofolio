@@ -1,5 +1,5 @@
 [package]
-name = "portfolio_website"
+name = "carrousel"
 version = "0.1.0"
 edition = "2021"
 
@@ -19,7 +19,9 @@ wasm-bindgen = { version = "0.2.128", optional = true }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = { version = "1.0" }
 leptos-bevy-canvas = { version = "0.6" }
-leptos-md = { git = "https://github.com/epenabella/leptos-md", features = ["simd"] }
+leptos-md = { git = "https://github.com/epenabella/leptos-md", features = [
+  "simd",
+] }
 web-sys = { version = "0.3.105" }
 image = { version = "0.25", features = [
   "avif",
@@ -54,7 +56,7 @@ panic = "abort"
 
 [package.metadata.leptos]
 # The name used by wasm-bindgen/cargo-leptos for the JS/WASM bundle. Defaults to the crate name
-output-name = "portfolio_website"
+output-name = "carrousel"
 
 # The site root folder is where cargo-leptos generate all output. WARNING: all content of this folder will be erased on a rebuild. Use it in your server setup.
 site-root = "target/site"
