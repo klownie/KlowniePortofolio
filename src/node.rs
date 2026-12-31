@@ -191,9 +191,16 @@ pub fn ImageNode(file: String, x: isize, y: isize, width: isize, height: isize) 
 
         let stem = path.file_stem().and_then(|s| s.to_str()).unwrap_or("");
 
-        path.with_file_name(format!("{stem}_small.avif"))
-            .to_string_lossy()
-            .into_owned()
+        path.parent()
+            .unwrap()
+            .parent()
+            .unwrap()
+            .join("small_assets")
+            .join(stem)
+            .with_extension("avif")
+            .to_str()
+            .unwrap()
+            .to_owned()
     };
 
     let source = RwSignal::new(small_file);
@@ -233,7 +240,6 @@ pub fn ImageNode(file: String, x: isize, y: isize, width: isize, height: isize) 
     };
 
     view! {
-
         <img
             class:focused=move || matches!(node_context.state.get(), NodeState::Fullscreen)
             on:click=on_click

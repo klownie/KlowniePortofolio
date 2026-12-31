@@ -1,11 +1,11 @@
 {
 	"nodes":[
 		{"id":"030ee8475465402d","type":"group","x":-1000,"y":-360,"width":1340,"height":1140,"color":"#dd5a5a","label":"Howards Shwatz"},
-		{"id":"b899d3423d44b978","type":"file","file":"Canvas/assets/Morphologie/file-20260907161345262.jpeg","x":-191,"y":-174,"width":470,"height":195},
-		{"id":"7150eeea084562ef","type":"file","file":"Canvas/assets/Morphologie/file-20260907161420277.jpeg","x":-191,"y":546,"width":230,"height":146},
-		{"id":"825b8379887749a3","type":"file","file":"Canvas/assets/Morphologie/file-20260907161442525.jpeg","x":50,"y":378,"width":229,"height":149},
-		{"id":"b9f13b46a6e02c9d","type":"file","file":"Canvas/assets/Morphologie/file-20260907161424430.jpeg","x":50,"y":540,"width":229,"height":152},
-		{"id":"ba0fbbd9ccf6c6db","type":"file","file":"Canvas/assets/Morphologie/file-20260907161339832.jpeg","x":-934,"y":-174,"width":731,"height":865},
+		{"id":"b899d3423d44b978","type":"file","file":"Canvas/assets/file-20260907161345262.jpeg","x":-191,"y":-174,"width":470,"height":195},
+		{"id":"7150eeea084562ef","type":"file","file":"Canvas/assets/file-20260907161420277.jpeg","x":-191,"y":546,"width":230,"height":146},
+		{"id":"825b8379887749a3","type":"file","file":"Canvas/assets/file-20260907161442525.jpeg","x":50,"y":378,"width":229,"height":149},
+		{"id":"b9f13b46a6e02c9d","type":"file","file":"Canvas/assets/file-20260907161424430.jpeg","x":50,"y":540,"width":229,"height":152},
+		{"id":"ba0fbbd9ccf6c6db","type":"file","file":"Canvas/assets/file-20260907161339832.jpeg","x":-934,"y":-174,"width":731,"height":865},
 		{
 			"id":"ed3a19ec162192a1",
 			"type":"text",
@@ -26,14 +26,31 @@
 			"width":520,
 			"height":120
 		},
-		{"id":"1b2b1130fae1b492","type":"file","file":"Canvas/assets/Morphologie/file-20260907162036715.jpeg","x":400,"y":480,"width":658,"height":236},
-		{"id":"a4e8b58d9e4243fc","type":"file","file":"Canvas/assets/Morphologie/file-20260907161400888.jpeg","x":-191,"y":32,"width":230,"height":156},
-		{"id":"c49690de93288275","type":"file","file":"Canvas/assets/Morphologie/file-20260907161411552.jpeg","x":-191,"y":374,"width":229,"height":157},
-		{"id":"9a97dbb83fd5941f","type":"file","file":"Canvas/assets/Morphologie/file-20260907161407050.jpeg","x":-191,"y":202,"width":229,"height":149},
-		{"id":"d6a02d9840acfea1","type":"file","file":"Canvas/assets/Morphologie/file-20260907161431060.jpeg","x":50,"y":32,"width":230,"height":169},
-		{"id":"6d5be0757c77f3f9","type":"file","file":"Canvas/assets/Morphologie/file-20260907161438116.jpeg","x":50,"y":221,"width":229,"height":145},
-		{"id":"95d3dca7156952c4","type":"file","file":"Canvas/assets/Morphologie/file-20260907162016750.jpeg","x":400,"y":-296,"width":660,"height":317},
-		{"id":"962ff68be2f1b10f","type":"file","file":"Canvas/assets/Morphologie/file-20260907162030401.jpeg","x":400,"y":57,"width":660,"height":366}
+		{"id":"1b2b1130fae1b492","type":"file","file":"Canvas/assets/file-20260907162036715.jpeg","x":400,"y":480,"width":658,"height":236},
+		{"id":"a4e8b58d9e4243fc","type":"file","file":"Canvas/assets/file-20260907161400888.jpeg","x":-191,"y":32,"width":230,"height":156},
+		{"id":"c49690de93288275","type":"file","file":"Canvas/assets/file-20260907161411552.jpeg","x":-191,"y":374,"width":229,"height":157},
+		{"id":"9a97dbb83fd5941f","type":"file","file":"Canvas/assets/file-20260907161407050.jpeg","x":-191,"y":202,"width":229,"height":149},
+		{"id":"d6a02d9840acfea1","type":"file","file":"Canvas/assets/file-20260907161431060.jpeg","x":50,"y":32,"width":230,"height":169},
+		{"id":"6d5be0757c77f3f9","type":"file","file":"Canvas/assets/file-20260907161438116.jpeg","x":50,"y":221,"width":229,"height":145},
+		{"id":"95d3dca7156952c4","type":"file","file":"Canvas/assets/file-20260907162016750.jpeg","x":400,"y":-296,"width":660,"height":317},
+		{"id":"962ff68be2f1b10f","type":"file","file":"Canvas/assets/file-20260907162030401.jpeg","x":400,"y":57,"width":660,"height":366},
+		{"id":"1f8f4efd30bb11d9","type":"file","file":"Canvas/assets/Takanoyama9.jpg","x":1505,"y":-276,"width":321,"height":299},
+		{"id":"328c674f154be6d2","type":"file","file":"Canvas/assets/images.jpg","x":1505,"y":46,"width":188,"height":321},
+		{"id":"ad65b96eaff61952","type":"file","file":"Canvas/assets/6153622930_fd0392a4a9_z.jpg","x":1279,"y":-276,"width":199,"height":299},
+		{"id":"c206ecf41eeea488","type":"file","file":"Canvas/assets/Takanoyama12.jpg","x":1279,"y":39,"width":200,"height":217},
+		{
+			"id":"7f1aaeea1a645e93",
+			"type":"text",
+			"text":"Takanoyama Shuntarō's",
+			"styleAttributes":{},
+			"x":1584,
+			"y":-400,
+			"width":260,
+			"height":60
+		},
+		{"id":"4dfbbbf7e8236372","type":"file","file":"Canvas/assets/Takanoyama_2012.jpg","x":1859,"y":-278,"width":234,"height":302},
+		{"id":"0eb2cb7930ce55f4","type":"file","file":"Canvas/assets/takanoyama-shuntar-b3c61b15-f3f6-42d5-bb95-f4963350c8b-resize-750.jpg","x":1714,"y":46,"width":321,"height":214},
+		{"id":"05e7f43f91802b28","type":"file","file":"Canvas/assets/Untitled.jpg","x":1714,"y":277,"width":321,"height":181}
 	],
 	"edges":[],
 	"metadata":{

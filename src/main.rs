@@ -1,3 +1,16 @@
+// use clap::Parser;
+//
+// #[derive(Parser, Debug)]
+// #[command(version, about, long_about = None)]
+// struct Args {
+//     #[arg(short, long)]
+//     canvas_dir: String,
+//     #[arg(short, long)]
+//     asset_dir: String,
+//     #[arg(short, long)]
+//     small_asset_dir: String,
+// }
+
 #[cfg(feature = "ssr")]
 #[tokio::main]
 async fn main() {
@@ -6,8 +19,6 @@ async fn main() {
     use leptos::logging::log;
     use leptos::prelude::*;
     use leptos_axum::{generate_route_list, LeptosRoutes};
-
-    // resize_canvas_images();
 
     let conf = get_configuration(None).unwrap();
     let addr = conf.leptos_options.site_addr;
@@ -32,13 +43,8 @@ async fn main() {
         .unwrap();
 }
 
-#[cfg(not(feature = "ssr"))]
-#[cfg(not(feature = "resize"))]
-fn main() {
-    // no client-side main function
-    // unless we want this to work with e.g., Trunk for pure client-side testing
-    // see lib.rs for hydration function instead
-}
+#[cfg(all(not(feature = "ssr"), not(feature = "resize")))]
+fn main() {}
 
 #[cfg(feature = "resize")]
 fn main() {
@@ -46,119 +52,123 @@ fn main() {
 }
 
 #[cfg(feature = "resize")]
-use image::ImageReader;
+use image::{ImageFormat, ImageReader};
 #[cfg(feature = "resize")]
 use std::path::{Path, PathBuf};
+
+#[cfg(feature = "resize")]
+const ASSET_DIR: &str = "public/canvas/Canvas/assets";
+#[cfg(feature = "resize")]
+const SMALL_ASSET_DIR: &str = "public/canvas/Canvas/small_assets";
+#[cfg(feature = "resize")]
+const MAX_IMAGE_SIZE: u32 = 239;
+
 #[cfg(feature = "resize")]
 fn resize_canvas_images() {
-    let pattern = "public/canvas/Canvas/assets/*/*";
+    let output_dir = Path::new(SMALL_ASSET_DIR);
 
-    for entry in glob::glob(pattern).expect("Invalid glob pattern") {
+    if let Err(e) = std::fs::create_dir_all(output_dir) {
+        eprintln!("Failed to create output directory: {e}");
+        return;
+    }
+
+    let pattern = format!("{ASSET_DIR}/*");
+
+    let entries = match glob::glob(&pattern) {
+        Ok(entries) => entries,
+        Err(e) => {
+            eprintln!("Invalid glob pattern: {e}");
+            return;
+        }
+    };
+
+    let mut processed = 0;
+    let mut skipped = 0;
+    let mut failed = 0;
+
+    for entry in entries {
         let path = match entry {
             Ok(path) => path,
             Err(e) => {
                 eprintln!("Failed to read directory entry: {e}");
+                failed += 1;
                 continue;
             }
         };
 
-        // Ignore directories
-        if !path.is_file() {
+        if !path.is_file() || !is_supported_image(&path) {
             continue;
         }
 
-        // Get extension
-        let extension = path
-            .extension()
-            .and_then(|ext| ext.to_str())
-            .map(|ext| ext.to_ascii_lowercase());
-
-        // Only consider image extensions we care about
-        match extension.as_deref() {
-            Some("jpg") | Some("jpeg") | Some("png") | Some("webp") | Some("gif") => {}
-            _ => continue,
-        }
-
-        // Don't process files that are already resized
-        if path
-            .file_stem()
-            .and_then(|stem| stem.to_str())
-            .is_some_and(|stem| stem.ends_with("_resized"))
-        {
-            continue;
-        }
-
-        // Output path
         let output = resized_path(&path);
 
-        // Already generated → skip
         if output.exists() {
-            println!("Already exists, skipping {:?}", output);
+            skipped += 1;
             continue;
         }
 
-        println!("Processing {:?}", path);
-
-        // Open image
-        let reader = match ImageReader::open(&path) {
-            Ok(reader) => reader,
-
-            Err(e) => {
-                eprintln!("Skipping {:?}: failed to open: {}", path, e);
-                continue;
+        match resize_image(&path, &output) {
+            Ok(()) => {
+                println!("Created {}", output.display());
+                processed += 1;
             }
-        };
-
-        // Detect the actual format from the file contents
-        let reader = match reader.with_guessed_format() {
-            Ok(reader) => reader,
-
             Err(e) => {
-                eprintln!(
-                    "Skipping {:?}: couldn't determine image format: {}",
-                    path, e
-                );
-                continue;
+                eprintln!("Failed to process {}: {e}", path.display());
+                failed += 1;
             }
-        };
-
-        // Decode
-        let img = match reader.decode() {
-            Ok(img) => img,
-
-            Err(e) => {
-                eprintln!("Skipping {:?}: failed to decode image: {}", path, e);
-                continue;
-            }
-        };
-
-        let max_side = img.width().max(img.height());
-
-        let (width, height) = if max_side >= 240 {
-            let scale = 239.0 / max_side as f32;
-            (
-                (img.width() as f32 * scale) as u32,
-                (img.height() as f32 * scale) as u32,
-            )
-        } else {
-            (img.width(), img.height())
-        };
-
-        let resized = img.resize(width, height, image::imageops::FilterType::Lanczos3);
-
-        // Save as AVIF
-        if let Err(e) = resized.save_with_format(&output, image::ImageFormat::Avif) {
-            eprintln!("Failed to save AVIF {:?}: {}", output, e);
-
-            continue;
         }
-
-        println!("Created {:?}", output);
     }
+
+    println!("\nFinished: {processed} created, {skipped} skipped, {failed} failed.");
+}
+
+#[cfg(feature = "resize")]
+fn is_supported_image(path: &Path) -> bool {
+    matches!(
+        path.extension()
+            .and_then(|ext| ext.to_str())
+            .map(str::to_ascii_lowercase)
+            .as_deref(),
+        Some("jpg" | "jpeg" | "png" | "webp" | "gif")
+    )
 }
 
 #[cfg(feature = "resize")]
 fn resized_path(path: &Path) -> PathBuf {
-    let stem = path.file_stem().unwrap().to_string_lossy();
-    path.with_file_name(format!("{stem}_small.avif"))
+    let stem = path.file_stem().unwrap_or_default();
+
+    Path::new(SMALL_ASSET_DIR).join(stem).with_extension("avif")
+}
+
+#[cfg(feature = "resize")]
+fn resize_image(path: &Path, output: &Path) -> Result<(), String> {
+    let reader = ImageReader::open(path)
+        .map_err(|e| format!("Failed to open image: {e}"))?
+        .with_guessed_format()
+        .map_err(|e| format!("Failed to detect image format: {e}"))?;
+
+    let image = reader
+        .decode()
+        .map_err(|e| format!("Failed to decode image: {e}"))?;
+
+    let max_side = image.width().max(image.height());
+
+    let resized = if max_side > MAX_IMAGE_SIZE {
+        let scale = MAX_IMAGE_SIZE as f32 / max_side as f32;
+
+        let width = (image.width() as f32 * scale).round() as u32;
+        let height = (image.height() as f32 * scale).round() as u32;
+
+        image.resize(
+            width.max(1),
+            height.max(1),
+            image::imageops::FilterType::Lanczos3,
+        )
+    } else {
+        image
+    };
+
+    resized
+        .save_with_format(output, ImageFormat::Avif)
+        .map_err(|e| format!("Failed to save AVIF: {e}"))
 }
