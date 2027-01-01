@@ -7,6 +7,7 @@ use leptos_router::{
 };
 
 use crate::{
+    config::CarrouselConfig,
     navigation::{MouseTracker, NavigationContext},
     node::{load_canvas, render_node, Canvas, Node, NodeContext, NodeState, StyleAttributes},
 };
@@ -117,7 +118,9 @@ fn ObsidianCanvas() -> impl IntoView {
 
 #[server]
 pub async fn list_canvases() -> Result<Vec<String>, ServerFnError> {
-    Ok(std::fs::read_dir("public/canvas/Canvas")?
+    let config = CarrouselConfig::from_env();
+
+    Ok(std::fs::read_dir(config.canvas_dir)?
         .filter_map(Result::ok)
         .map(|e| e.path())
         .filter(|p| p.extension().and_then(|s| s.to_str()) == Some("canvas"))
