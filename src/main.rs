@@ -1,16 +1,3 @@
-// use clap::Parser;
-//
-// #[derive(Parser, Debug)]
-// #[command(version, about, long_about = None)]
-// struct Args {
-//     #[arg(short, long)]
-//     canvas_dir: String,
-//     #[arg(short, long)]
-//     asset_dir: String,
-//     #[arg(short, long)]
-//     small_asset_dir: String,
-// }
-
 #[cfg(feature = "ssr")]
 #[tokio::main]
 async fn main() {
@@ -46,49 +33,55 @@ async fn main() {
 #[cfg(all(not(feature = "ssr"), not(feature = "resize")))]
 fn main() {}
 
+// resize binary
+
 #[cfg(feature = "resize")]
-fn main() {
-    resize_canvas_images();
+use clap::Parser;
+#[cfg(feature = "resize")]
+use std::path::{Path, PathBuf};
+#[cfg(feature = "resize")]
+#[derive(Parser, Debug)]
+#[command(version, about, long_about = None)]
+struct Args {
+    #[arg(short, long)]
+    canvas_dir: PathBuf,
+    #[arg(short, long)]
+    asset_dir: PathBuf,
+    #[arg(short, long)]
+    small_asset_dir: PathBuf,
 }
 
 #[cfg(feature = "resize")]
-use image::{ImageFormat, ImageReader};
-#[cfg(feature = "resize")]
-use std::path::{Path, PathBuf};
+fn main() {
+    let args = Args::parse();
+    resize_canvas_images(&args.asset_dir, &args.small_asset_dir);
+}
 
-#[cfg(feature = "resize")]
-const ASSET_DIR: &str = "public/canvas/Canvas/assets";
-#[cfg(feature = "resize")]
-const SMALL_ASSET_DIR: &str = "public/canvas/Canvas/small_assets";
 #[cfg(feature = "resize")]
 const MAX_IMAGE_SIZE: u32 = 239;
 
 #[cfg(feature = "resize")]
-fn resize_canvas_images() {
-    let output_dir = Path::new(SMALL_ASSET_DIR);
-
-    if let Err(e) = std::fs::create_dir_all(output_dir) {
-        eprintln!("Failed to create output directory: {e}");
+fn resize_canvas_images(asset_dir: &Path, small_asset_dir: &Path) {
+    if let Err(e) = std::fs::create_dir_all(small_asset_dir) {
+        eprintln!("Failed to create small asset directory: {e}");
         return;
     }
-
-    let pattern = format!("{ASSET_DIR}/*");
-
-    let entries = match glob::glob(&pattern) {
-        Ok(entries) => entries,
-        Err(e) => {
-            eprintln!("Invalid glob pattern: {e}");
-            return;
-        }
-    };
 
     let mut processed = 0;
     let mut skipped = 0;
     let mut failed = 0;
 
+    let entries = match std::fs::read_dir(asset_dir) {
+        Ok(entries) => entries,
+        Err(e) => {
+            eprintln!("Failed to read asset directory: {e}");
+            return;
+        }
+    };
+
     for entry in entries {
         let path = match entry {
-            Ok(path) => path,
+            Ok(entry) => entry.path(),
             Err(e) => {
                 eprintln!("Failed to read directory entry: {e}");
                 failed += 1;
@@ -100,7 +93,7 @@ fn resize_canvas_images() {
             continue;
         }
 
-        let output = resized_path(&path);
+        let output = resized_path(small_asset_dir, &path);
 
         if output.exists() {
             skipped += 1;
@@ -134,14 +127,16 @@ fn is_supported_image(path: &Path) -> bool {
 }
 
 #[cfg(feature = "resize")]
-fn resized_path(path: &Path) -> PathBuf {
-    let stem = path.file_stem().unwrap_or_default();
-
-    Path::new(SMALL_ASSET_DIR).join(stem).with_extension("avif")
+fn resized_path(small_asset_dir: &Path, path: &Path) -> PathBuf {
+    small_asset_dir
+        .join(path.file_stem().unwrap_or_default())
+        .with_extension("avif")
 }
 
 #[cfg(feature = "resize")]
 fn resize_image(path: &Path, output: &Path) -> Result<(), String> {
+    use image::{ImageFormat, ImageReader};
+
     let reader = ImageReader::open(path)
         .map_err(|e| format!("Failed to open image: {e}"))?
         .with_guessed_format()

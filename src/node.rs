@@ -3,7 +3,7 @@ use leptos_md::Markdown;
 use serde::{Deserialize, Serialize};
 use std::fs;
 
-use crate::navigation::NavigationContext;
+use crate::{config::CarrouselConfig, navigation::NavigationContext};
 
 #[derive(Clone, serde::Deserialize)]
 pub(crate) enum NodeState {
@@ -91,7 +91,9 @@ pub struct StyleAttributes {
 
 #[server]
 pub(crate) async fn load_canvas(name: String) -> Result<Canvas, ServerFnError> {
-    let path = format!("public/canvas/Canvas/{name}.canvas");
+    let config = CarrouselConfig::from_env();
+
+    let path = config.canvas_dir.join(format!("{name}.canvas"));
     let contents = fs::read_to_string(&path)?;
     Ok(serde_json::from_str(&contents)?)
 }
